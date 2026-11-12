@@ -4,7 +4,7 @@
   "description": "Suas pendências, num lugar só — funciona offline e sincroniza com a planilha.",
   "lang": "pt-BR",
   "dir": "ltr",
-  "id": "./",
+  "id": "/pendencias/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
