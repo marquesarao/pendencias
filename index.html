@@ -105,9 +105,15 @@
       <section class="section section-all" id="sec-todas" aria-labelledby="h-todas">
         <div class="section-head">
           <h2 class="section-title" id="h-todas">Todas</h2>
-          <div class="seg" id="modo" role="group" aria-label="Modo da lista">
-            <button type="button" data-modo="agrupar">Agrupar</button>
-            <button type="button" data-modo="corrida">Lista corrida</button>
+          <div class="section-tools">
+            <div class="seg" id="ordem" role="group" aria-label="Ordenar a lista corrida" hidden>
+              <button type="button" data-ordem="tag" title="Ordenar por tag e, dentro da tag, por data">Por tag</button>
+              <button type="button" data-ordem="data" title="Ordenar só por data, o mais próximo primeiro">Por data</button>
+            </div>
+            <div class="seg" id="modo" role="group" aria-label="Modo da lista">
+              <button type="button" data-modo="agrupar">Agrupar</button>
+              <button type="button" data-modo="corrida">Lista corrida</button>
+            </div>
           </div>
         </div>
         <div id="todas"></div>

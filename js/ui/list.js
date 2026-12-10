@@ -95,6 +95,7 @@ export function renderizarLista(ui) {
   const raizTodas = document.getElementById('todas');
   document.getElementById('h-todas').dataset.n = resto.filter(p => !p.feito).length || '';
   document.getElementById('modo').hidden = filtrando;
+  document.getElementById('ordem').hidden = agrupar || !resto.length; // só onde a ordem é automática
   let blocos;
   const usadasLista = new Set();
 
@@ -116,8 +117,9 @@ export function renderizarLista(ui) {
   } else {
     // Lista corrida: pendência com etapas em aberto vira uma linha por etapa ("Pendência → etapa");
     // aberta, volta a ser a linha normal com o detalhe. As demais ficam como sempre.
-    // Ordem automática: 1ª tag (na ordem dos chips; sem tag por último) → data (a prevista da etapa
-    // ou, sem ela, o prazo da pendência; sem data por último) → ordem manual. Concluídas de hoje
+    // Ordem automática, escolhida no seletor "Por tag | Por data". Por tag: 1ª tag (na ordem dos
+    // chips; sem tag por último) → data (a prevista da etapa ou, sem ela, o prazo da pendência; sem
+    // data por último) → ordem manual. Por data: data → tag → ordem manual. Concluídas de hoje
     // no fim. Por isso não há arraste aqui (a ordem manual se ajusta no modo Agrupar).
     const posTag = new Map(tagsAtivas().map((t, i) => [t.id, i]));
     const entradas = [];
@@ -128,7 +130,10 @@ export function renderizarLista(ui) {
       if (!emAberto.length) entradas.push({ p, x: null, tag, data: p.prazo || '9999' });
       for (const x of emAberto) entradas.push({ p, x, tag, data: x.prazo || p.prazo || '9999' });
     }
-    entradas.sort((a, b) => (a.p.feito - b.p.feito) || (a.tag - b.tag) || a.data.localeCompare(b.data) ||
+    const porTag = (a, b) => a.tag - b.tag; // Infinity − Infinity = NaN → empate
+    const porData = (a, b) => a.data.localeCompare(b.data);
+    const [c1, c2] = ui.ordem === 'data' ? [porData, porTag] : [porTag, porData];
+    entradas.sort((a, b) => (a.p.feito - b.p.feito) || c1(a, b) || c2(a, b) ||
       (a.p.ordem - b.p.ordem) || ((a.x ? a.x.ordem : 0) - (b.x ? b.x.ordem : 0)));
     const nos = [];
     for (const { p, x } of entradas) {

@@ -34,6 +34,7 @@ const MODO_PADRAO = matchMedia('(max-width: 600px)').matches ? 'corrida' : 'agru
 const ui = {
   filtros: lerFiltros(),              // { tags: [ids] (OU entre si), aguardando (E) }
   modo: ler('pend.modo', MODO_PADRAO), // 'agrupar' | 'corrida'
+  ordem: ler('pend.ordem', 'tag') === 'data' ? 'data' : 'tag', // ordenação da lista corrida
   tema: ler('pend.tema', 'auto'),     // 'auto' | 'claro' | 'escuro'
   aberto: null,                       // id do item expandido
   selecionado: null,                  // id do item selecionado pelo teclado/clique
@@ -93,6 +94,7 @@ function render() {
   ordemTela = renderizarLista(ui);
   if (ui.selecionado && !ordemTela.includes(ui.selecionado)) ui.selecionado = null;
   for (const b of $('modo').children) b.setAttribute('aria-pressed', String(b.dataset.modo === ui.modo));
+  for (const b of $('ordem').children) b.setAttribute('aria-pressed', String(b.dataset.ordem === ui.ordem));
   renderizarPainel();
 }
 
@@ -401,6 +403,12 @@ main.addEventListener('click', e => {
     else ui.filtros.tags = ui.filtros.tags.includes(id) ? ui.filtros.tags.filter(t => t !== id) : [...ui.filtros.tags, id];
     guardarFiltros();
     ui.selecionado = null;
+    return render();
+  }
+  const ordem = e.target.closest('[data-ordem]');
+  if (ordem) {
+    ui.ordem = ordem.dataset.ordem;
+    guardar('pend.ordem', ui.ordem);
     return render();
   }
   const modo = e.target.closest('[data-modo]');
