@@ -37,7 +37,7 @@ js/resumo-dados.js       cálculos do Resumo/Relatório (sem DOM)
 js/ui/resumo.js          painel Resumo (abas Resumo e Relatório)
 js/pwa.js                service worker, aviso de nova versão, instalação
 js/rascunhos.js          rascunho do comentário por item (localStorage, gravado a cada 0,4 s)
-js/ui/comentarios.js     comentários: texto com links (sem innerHTML), datas, lista só leitura
+js/ui/comentarios.js     comentários: formatação leve + links (sem innerHTML), colar com formatação, datas, lista só leitura
 fonts/manrope-var.woff2, fonts/OFL.txt
 icons/icon.svg, icon-192.png, icon-512.png, maskable-512.png
 tools/                   (fatia 5) geração dos PNGs a partir do SVG — fora do app
@@ -725,6 +725,14 @@ definida; cada uma passa por desenho e aprovação antes de ser implementada.
   (valem também para itens e tags): a origem passou a ser o ponto onde o botão/dedo desceu (um
   movimento rápido não perde mais o deslocamento inicial) e o empate no centro do vizinho conta
   a favor do sentido do arraste (folga de 1 px).
+- 2026-12-10 — Comentários com formatação leve (cache v22). O comentário continua **texto puro**
+  (mesma coluna `texto`, sem mudança na planilha nem no Code.gs); a formatação é marcação dentro
+  dele, desenhada ao exibir: `**negrito**`, `*itálico*`, linha com `- ` (marcador) ou `1. `
+  (numerada), dois espaços de recuo por nível. **Colar** num campo de comentário converte o HTML
+  da área de transferência nessa marcação (títulos viram linha em negrito; link vira
+  "texto (url)"); tabela, código ou texto sem formatação → colagem normal em texto puro, assim
+  como Ctrl+Shift+V. Aparelho em versão antiga mostra a marcação como texto. O texto copiado do
+  Relatório leva a marcação como está.
 - 2026-12-10 — Concluídas: botão de lixeira em cada item (cache v21) — exclusão lógica na hora,
   com "Desfazer" no aviso (8 s).
 - 2026-12-10 — Datas da etapa (cache v13): data prevista e "feita em" — colunas `prazo` e

@@ -13,6 +13,7 @@ import { toast } from './ui/toast.js';
 import { ajustarAltura, atualizarContador } from './ui/row.js';
 import { gravarRascunho, agendarRascunho, apagarRascunho, idsComRascunho } from './rascunhos.js';
 import { h, reduzirMovimento } from './ui/dom.js';
+import { htmlParaMarcacao } from './ui/comentarios.js';
 import { chaveDia, FILTRO_AGUARDANDO, filtrosVazios, temFiltro, passaNosFiltros } from './util.js';
 
 const ler = (k, padrao) => { try { return localStorage.getItem(k) ?? padrao; } catch (_) { return padrao; } };
@@ -535,6 +536,23 @@ main.addEventListener('input', e => {
   if (t.matches('.title-edit, .obs-edit')) ajustarAltura(t);
   if (t.matches('.cmt-campo, .cmt-edit')) { ajustarAltura(t); atualizarContador(t); }
   if (t.matches('.cmt-campo')) agendarRascunho(t.closest('.row').dataset.id, t.value); // a cada 0,4 s
+});
+
+// Colar num comentário: texto copiado com formatação (negrito, listas) entra com a marcação leve
+// que o comentário sabe exibir. Sem formatação aproveitável — ou "colar sem formatação"
+// (Ctrl+Shift+V), que não traz HTML —, vale a colagem normal do navegador.
+main.addEventListener('paste', e => {
+  const t = e.target;
+  if (!t.matches?.('.cmt-campo, .cmt-edit')) return;
+  let texto = '';
+  try { texto = htmlParaMarcacao(e.clipboardData?.getData('text/html') || ''); } catch (_) { /* colagem normal */ }
+  if (!texto) return;
+  e.preventDefault();
+  // insertText mantém o Ctrl+Z do campo e já dispara "input"; setRangeText é a reserva.
+  if (!document.execCommand('insertText', false, texto)) {
+    t.setRangeText(texto, t.selectionStart, t.selectionEnd, 'end');
+    t.dispatchEvent(new Event('input', { bubbles: true }));
+  }
 });
 
 // Sair do campo do título (tocar fora, Tab, Enter) salva.

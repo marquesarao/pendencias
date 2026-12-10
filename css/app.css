@@ -800,6 +800,12 @@ body.teclado .row.is-selected > .line { box-shadow: inset 0 0 0 1.5px color-mix(
   overflow: hidden;
 }
 .cmt-texto.is-aberto { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+/* Formatação leve do comentário (js/ui/comentarios.js): uma caixa por linha; item de lista com
+   recuo por nível e o marcador pendurado à esquerda. */
+.fmt-l { display: block; }
+.fmt-item { padding-left: calc(1.9em + var(--nivel, 0) * 1.3em); }
+.fmt-marca { display: inline-block; min-width: 1.9em; margin-left: -1.9em; padding-right: .35em; color: var(--text-2); font-weight: 650; }
+.cmt-texto strong, .rel-coment-t strong { font-weight: 750; }
 .cmt-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 .cmt-link:hover { text-decoration-thickness: 2px; }
 .cmt-mais {
