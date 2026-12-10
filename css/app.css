@@ -469,10 +469,6 @@ body.teclado .row.is-selected > .line { box-shadow: inset 0 0 0 1.5px color-mix(
   transition: background-size .35s var(--ease), color .3s;
 }
 .is-done .title-text { background-size: 100% 1.4px; color: var(--done); }
-/* Lista corrida: "Pendência → próxima etapa" na mesma linha (some com o item aberto) */
-.title-etapa { color: var(--text-2); }
-.title-etapa[hidden], .row.is-open .title-etapa { display: none; }
-.title-seta { margin: 0 7px; color: var(--muted); }
 .line-tags { display: flex; gap: 4px; flex: none; }
 /* Bolinhas de tag: só no celular compacto (≤ 600 px); no desktop vale o rótulo escrito. */
 .line-dots { display: none; gap: 3px; flex: none; }
@@ -680,7 +676,19 @@ body.teclado .row.is-selected > .line { box-shadow: inset 0 0 0 1.5px color-mix(
   display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 0 6px;
   font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap;
 }
-.fetapa-prazo svg { width: 14px; height: 14px; stroke-width: 1.9; }
+.fetapa-prazo svg, .fetapa-espera svg { width: 14px; height: 14px; stroke-width: 1.9; }
+.fetapa-espera { display: inline-flex; align-items: center; flex: none; padding: 0 4px; color: var(--espera-fg); }
+.fetapa-espera[hidden] { display: none; }
+.fetapa .line-tags { margin: 0 4px; }
+.fetapa-vao { flex: 1; align-self: stretch; min-width: 0; cursor: pointer; } /* tags junto do texto; datas à direita */
+.fetapa-prazo.prazo-hoje { color: var(--warn); }
+.fetapa-prazo.prazo-vencido { color: var(--danger); }
+/* Fora de "Em foco" (Lista corrida): a estrela vazia só aparece no hover, como na pendência */
+.fetapa .obs-foco { opacity: 1; }
+@media (hover: hover) {
+  .fetapa:not(:hover) .obs-foco[aria-pressed="false"]:not(:focus-visible) { color: transparent; }
+  .group .fetapa:hover { background: color-mix(in srgb, var(--surface-2) 80%, transparent); }
+}
 
 /* Estrela da etapa: põe só a etapa em "Em foco". Como o ×, aparece no hover; marcada, fica à vista. */
 .obs-foco {
@@ -707,7 +715,7 @@ body.teclado .row.is-selected > .line { box-shadow: inset 0 0 0 1.5px color-mix(
 .fetapa .obs-foco svg { width: 18px; height: 18px; }
 .fetapa-main {
   display: flex; align-items: center; gap: 8px; /* sempre uma linha: a etapa corta com "…" */
-  flex: 1; min-width: 0; min-height: var(--row-h);
+  flex: 0 1 auto; min-width: 0; min-height: var(--row-h);
   padding: 0 4px; text-align: left; cursor: pointer;
 }
 .fetapa-texto {
@@ -717,7 +725,7 @@ body.teclado .row.is-selected > .line { box-shadow: inset 0 0 0 1.5px color-mix(
 }
 /* "Pendência → etapa": a pendência em tom mais suave, a etapa com o peso de um título */
 .fetapa-pai {
-  flex: 0 0 auto; max-width: 40%;
+  flex: 0 1 auto; min-width: 0; /* sem espaço, pendência e etapa encolhem juntas */
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   font-weight: 520; letter-spacing: -.005em; color: var(--text-2);
 }
@@ -1148,8 +1156,8 @@ body.arrastando-algo { cursor: grabbing; user-select: none; -webkit-user-select:
   .obs-x, .obs-foco { width: 32px; height: 28px; margin-top: -2px; }
   .fetapa { align-items: flex-start; }
   .fetapa .obs-tipo, .fetapa .obs-foco { width: 40px; height: var(--row-h); margin: 0; }
-  .fetapa-pai { max-width: none; }
-  .fetapa-main { flex-direction: column; align-items: stretch; justify-content: center; gap: 1px; padding: 7px 2px; }
+  .fetapa-vao { display: none; }
+  .fetapa-main { flex: 1; flex-direction: column; align-items: stretch; justify-content: center; gap: 1px; padding: 7px 2px; }
   .fetapa-texto { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; }
   /* Celular: pendência numa linha pequena em cima ("Projeto VPO →"), etapa embaixo */
   .fetapa-pai { font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -1164,7 +1172,7 @@ body.arrastando-algo { cursor: grabbing; user-select: none; -webkit-user-select:
   .obs-x, .obs .obs-foco, .obs-data { margin-top: 8px; }
   .obs-data { min-height: 28px; }
   .obs-prazo { height: 28px; min-width: 32px; }
-  .fetapa-prazo { height: var(--row-h); }
+  .fetapa-prazo, .fetapa-espera { height: var(--row-h); }
   .obs-edit { margin: 8px -6px; padding: 3px 5px; }
   .pill, .link-danger, .btn-sm { height: 38px; }
   /* Comentários: todo botão novo com alvo de toque ≥ 44 × 44 px (como o resto do app) */

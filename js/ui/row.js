@@ -20,8 +20,7 @@ export function criarLinha(id) {
       h('div', { class: 'line-main', 'data-act': 'abrir', role: 'button', tabindex: '0' },
         // Celular: bolinhas na cor das tags no lugar do rótulo escrito (desktop: oculto).
         h('span', { class: 'line-dots', role: 'img' }),
-        // title-etapa: "→ próxima etapa em aberto" (só na Lista corrida, com o item recolhido)
-        h('span', { class: 'title' }, h('span', { class: 'title-text' }), h('span', { class: 'title-etapa' })),
+        h('span', { class: 'title' }, h('span', { class: 'title-text' })),
         h('span', { class: 'line-tags' }),
         h('span', { class: 'meta' })),
       // Edição do título no próprio cabeçalho (só aparece no item aberto, depois do lápis).
@@ -45,7 +44,7 @@ function textoEspera(p) {
  * @param {HTMLElement} el
  * @param {object} p pendência
  * @param {object} o { ocultarPrimeiraTag, termo (normalizado), aberto, selecionado, confirmar,
- *                     mostrarEtapa (Lista corrida), editandoTitulo, tagsAbertas, editandoEtapa (id da etapa em edição),
+ *                     editandoTitulo, tagsAbertas, editandoEtapa (id da etapa em edição),
  *                     editandoComentario, confirmarComentario, comentariosAbertos (Set) }
  */
 export function atualizarLinha(el, p, o) {
@@ -92,16 +91,6 @@ export function atualizarLinha(el, p, o) {
   const etapas = observacoesDe(p.id);
   const feitas = etapas.filter(x => x.tipo === 'ok').length;
   const comentarios = comentariosDe(p.id);
-  // Lista corrida: "Pendência → etapa" com a próxima etapa em aberto (a 1ª na ordem do item).
-  const proxima = o.mostrarEtapa && !p.feito ? etapas.find(x => x.tipo !== 'ok') : null;
-  const tituloEtapa = el.querySelector('.title-etapa');
-  tituloEtapa.hidden = !proxima;
-  tituloEtapa.replaceChildren(...(proxima
-    ? [h('span', { class: 'title-seta', 'aria-hidden': 'true', text: '→' }), realcar(proxima.texto, o.termo)] : []));
-  if (proxima) {
-    el.querySelector('.title').title = `${p.titulo} → ${proxima.texto}`;
-    if (!o.aberto) main.setAttribute('aria-label', `${p.titulo}. Próxima etapa: ${proxima.texto}`);
-  }
   const meta = [];
   if (o.termo && !contem(p.titulo, o.termo)) {
     const achada = etapas.find(x => contem(x.texto, o.termo)) || comentarios.find(x => contem(x.texto, o.termo));
@@ -318,7 +307,8 @@ function atualizarEtapa(li, x, o) {
   }
 }
 
-// Etapa em foco, na seção "Em foco": [○ conclui a etapa] [pendência → texto — abre a pendência] [★]
+// Linha de etapa fora do item — em "Em foco" (etapa com estrela) e na Lista corrida (uma linha por
+// etapa em aberto): [○ conclui a etapa] [pendência → texto — abre a pendência] [tags] [data] [☆/★]
 export function criarEtapaFoco(id) {
   return h('div', { class: 'fetapa', 'data-obs': id, role: 'listitem' },
     h('button', { class: 'obs-tipo', type: 'button', 'data-act': 'obs-alternar', 'aria-label': 'Marcar etapa como feita' }, icone('check')),
@@ -326,22 +316,37 @@ export function criarEtapaFoco(id) {
       h('span', { class: 'fetapa-pai' }),
       h('span', { class: 'fetapa-seta', 'aria-hidden': 'true', text: '→' }),
       h('span', { class: 'fetapa-texto' })),
+    h('span', { class: 'line-tags' }),
+    h('span', { class: 'fetapa-vao', 'data-act': 'abrir-etapa', 'aria-hidden': 'true' }),
+    h('span', { class: 'fetapa-espera' }),
     h('span', { class: 'fetapa-prazo num' }),
-    h('button', {
-      class: 'obs-foco', type: 'button', 'data-act': 'obs-foco', 'aria-pressed': 'true',
-      'aria-label': 'Tirar etapa do foco', title: 'Tirar do foco',
-    }, icone('star')));
+    h('button', { class: 'obs-foco', type: 'button', 'data-act': 'obs-foco' }, icone('star')));
 }
 
 export function atualizarEtapaFoco(el, x, p, termo) {
   el.dataset.pai = p.id;
   el.querySelector('.fetapa-texto').replaceChildren(realcar(x.texto, termo));
   el.querySelector('.fetapa-pai').textContent = p.titulo;
+  const tags = tagsDe(p);
+  const chips = tags.slice(0, MAX_TAGS_LINHA).map(t => h('span', { class: 'tag', 'data-cor': t.cor, text: t.nome }));
+  if (tags.length > MAX_TAGS_LINHA) chips.push(h('span', { class: 'tag tag-mais', text: `+${tags.length - MAX_TAGS_LINHA}` }));
+  el.querySelector('.line-tags').replaceChildren(...chips);
+  const espera = el.querySelector('.fetapa-espera');
+  espera.hidden = !p.aguardando;
+  espera.title = p.aguardando ? 'Pendência aguardando' : '';
+  espera.replaceChildren(...(p.aguardando ? [icone('wait')] : []));
+  // Data: a prevista da etapa; sem ela, o prazo da pendência.
+  const data = x.prazo || p.prazo || '';
   const prazo = el.querySelector('.fetapa-prazo');
-  prazo.hidden = !x.prazo;
-  prazo.className = `fetapa-prazo num${x.prazo ? ` prazo-${situacaoPrazo(x.prazo)}` : ''}`;
-  prazo.title = x.prazo ? `Data prevista: ${dataBr(x.prazo)}` : '';
-  prazo.replaceChildren(...(x.prazo ? [icone('cal'), rotuloPrazo(x.prazo)] : []));
+  prazo.hidden = !data;
+  prazo.className = `fetapa-prazo num${data ? ` prazo-${situacaoPrazo(data)}` : ''}`;
+  prazo.title = !data ? '' : x.prazo ? `Data prevista da etapa: ${dataBr(data)}` : `Prazo da pendência: ${dataBr(data)}`;
+  prazo.replaceChildren(...(data ? [icone('cal'), rotuloPrazo(data)] : []));
+  const emFoco = x.foco === true;
+  const estrela = el.querySelector('.obs-foco');
+  estrela.setAttribute('aria-pressed', String(emFoco));
+  estrela.setAttribute('aria-label', emFoco ? 'Tirar etapa do foco' : 'Pôr etapa em foco');
+  estrela.title = emFoco ? 'Tirar do foco' : 'Pôr em foco';
   const main = el.querySelector('.fetapa-main');
   main.title = `${x.texto} — etapa de “${p.titulo}”`;
   main.setAttribute('aria-label', `Etapa: ${x.texto}. Abrir a pendência ${p.titulo}`);
