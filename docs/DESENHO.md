@@ -725,6 +725,8 @@ definida; cada uma passa por desenho e aprovação antes de ser implementada.
   (valem também para itens e tags): a origem passou a ser o ponto onde o botão/dedo desceu (um
   movimento rápido não perde mais o deslocamento inicial) e o empate no centro do vizinho conta
   a favor do sentido do arraste (folga de 1 px).
+- 2026-12-10 — Concluídas: botão de lixeira em cada item (cache v21) — exclusão lógica na hora,
+  com "Desfazer" no aviso (8 s).
 - 2026-12-10 — Datas da etapa (cache v13): data prevista e "feita em" — colunas `prazo` e
   `feitoEm` em `observacoes`. Ordem de publicação: README 1.9.
 - 2026-12-10 — Etapa em foco (cache v10): estrela na etapa, linha própria em "Em foco", coluna

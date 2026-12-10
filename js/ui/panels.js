@@ -169,6 +169,10 @@ function painelConcluidas() {
             title: aberto ? 'Esconder comentários' : 'Mostrar comentários',
           }, icone('note'), String(comentarios.length)) : null,
           h('button', { class: 'btn btn-sm', type: 'button', 'data-act': 'reabrir', 'data-id': p.id }, icone('undo'), 'Reabrir'),
+          h('button', {
+            class: 'done-del', type: 'button', 'data-act': 'done-excluir', 'data-id': p.id,
+            'aria-label': `Excluir “${p.titulo}”`, title: 'Excluir',
+          }, icone('trash')),
           aberto ? h('div', { class: 'done-cmts', id: idLista }, listaSomenteLeitura(comentarios)) : null);
       }))));
   }
@@ -412,6 +416,15 @@ function aoClicar(e) {
       store.alternarFeito(id);
       const p = store.dados.pendencias.get(id);
       toast(`“${p.titulo}” voltou para a lista.`);
+      break;
+    }
+    case 'done-excluir': { // exclusão lógica, com "Desfazer" no aviso
+      const p = store.excluirPendencia(id);
+      estado.comentariosAbertos.delete(id);
+      toast(`“${p.titulo}” excluída.`, {
+        tempo: 8000,
+        acao: { rotulo: 'Desfazer', fn: () => { store.editarPendencia(id, { excluido: false }); renderizarPainel(true); } },
+      });
       break;
     }
     case 'mais-concluidas': estado.diasConcluidas += DIAS_POR_PAGINA; break;

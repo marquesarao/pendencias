@@ -1025,6 +1025,13 @@ body.arrastando-algo { cursor: grabbing; user-select: none; -webkit-user-select:
 .done-cmt svg { width: 15px; height: 15px; }
 .done-cmt:hover { background: var(--surface-2); color: var(--text); }
 .done-cmt[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.done-del {
+  display: grid; place-items: center; width: 32px; height: 32px; flex: none;
+  color: var(--muted-ui); border-radius: 9px;
+  transition: background .15s, color .15s;
+}
+.done-del svg { width: 16px; height: 16px; }
+.done-del:hover { background: var(--danger-soft); color: var(--danger); }
 .done-cmts { flex-basis: 100%; padding: 2px 0 4px 29px; }
 .cmt-leitura { margin: 0; }
 .cmt-leitura .cmt { padding: 8px 0; }
@@ -1199,6 +1206,7 @@ body.arrastando-algo { cursor: grabbing; user-select: none; -webkit-user-select:
   .cmt { padding: 6px 0 10px; }
   .done-cmt { height: 44px; min-width: 44px; padding: 0 12px; }
   .done-item [data-act="reabrir"] { height: 44px; min-width: 44px; padding: 0 14px; }
+  .done-del { width: 44px; height: 44px; }
   .done-cmts { padding-left: 0; }
 
   /* Painel como folha de baixo */
