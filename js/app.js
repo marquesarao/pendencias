@@ -94,7 +94,10 @@ function render() {
   ordemTela = renderizarLista(ui);
   if (ui.selecionado && !ordemTela.includes(ui.selecionado)) ui.selecionado = null;
   for (const b of $('modo').children) b.setAttribute('aria-pressed', String(b.dataset.modo === ui.modo));
-  for (const b of $('ordem').children) b.setAttribute('aria-pressed', String(b.dataset.ordem === ui.ordem));
+  const porData = ui.ordem === 'data';
+  $('ordem').lastElementChild.textContent = porData ? 'Por data' : 'Por tag';
+  $('ordem').title = porData ? 'Ordenado por data. Toque para ordenar por tag' : 'Ordenado por tag e, dentro da tag, por data. Toque para ordenar só por data';
+  $('ordem').setAttribute('aria-label', $('ordem').title);
   renderizarPainel();
 }
 
@@ -405,9 +408,8 @@ main.addEventListener('click', e => {
     ui.selecionado = null;
     return render();
   }
-  const ordem = e.target.closest('[data-ordem]');
-  if (ordem) {
-    ui.ordem = ordem.dataset.ordem;
+  if (e.target.closest('#ordem')) { // um toque alterna a ordenação da lista corrida
+    ui.ordem = ui.ordem === 'tag' ? 'data' : 'tag';
     guardar('pend.ordem', ui.ordem);
     return render();
   }

@@ -366,8 +366,17 @@ svg {
 }
 .section-head .section-title { margin: 0; }
 .section-head { flex-wrap: wrap; }
-.section-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 8px; margin-left: auto; }
-.seg[hidden] { display: none; }
+.section-tools { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+/* Ordenação da lista corrida: botão discreto (ícone + "Por tag"/"Por data"); um toque alterna */
+.ordem {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 28px; padding: 0 9px;
+  font-size: 12.5px; font-weight: 650; color: var(--muted);
+  border-radius: 8px; white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.ordem svg { width: 14px; height: 14px; stroke-width: 2; }
+.ordem:hover { background: var(--surface-2); color: var(--text); }
 .section-title[data-n]:not([data-n=""])::after { content: attr(data-n); font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--muted); font-weight: 700; }
 .section-focus .section-title { color: var(--focus-ink); }
 .section-focus .section-title svg { width: 14px; height: 14px; fill: var(--star); stroke: var(--star); }

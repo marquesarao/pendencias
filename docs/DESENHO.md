@@ -262,8 +262,8 @@ Configurações com a mensagem) · Só local (sem URL/token).
   arrastar nunca altera tags.
 - Modo **Lista corrida**: todas as tags na linha (até 2 + "+n"). **Ordem automática** (v16): 1ª tag
   (na ordem dos chips; sem tag por último) → data (prevista da etapa ou prazo da pendência; sem
-  data por último) → ordem manual; sem arraste neste modo (nem na lista filtrada/busca). Seletor **"Por tag | Por
-  data"** (v17) ao lado do modo, lembrado por aparelho (`pend.ordem`): "Por data" ordena só pela
+  data por último) → ordem manual; sem arraste neste modo (nem na lista filtrada/busca). Botão discreto **"⇅ Por tag" / "⇅ Por
+  data"** (v18; um toque alterna) ao lado do modo, lembrado por aparelho (`pend.ordem`): "Por data" ordena só pela
   data (depois tag e ordem manual), misturando as tags. Pendência com etapas em
   aberto vira **uma linha por etapa em aberto**, "Pendência → etapa" (v15): ○ conclui a etapa,
   o texto abre a pendência, depois tags, ícone de aguardando, data (a prevista da etapa; sem ela,
