@@ -2,7 +2,7 @@
 
 import { h, icone, reconciliar, contem } from './dom.js';
 import { criarLinha, atualizarLinha, ajustarAltura, medirComentarios, criarEtapaFoco, atualizarEtapaFoco } from './row.js';
-import { pendenciasAtivas, tagsDe, tagsAtivas, observacoesDe, comentariosDe, etapasEmFoco } from '../store.js';
+import { pendenciasAtivas, tagsDe, tagsAtivas, tagsNaOrdem, observacoesDe, comentariosDe, etapasEmFoco } from '../store.js';
 import { ehHoje, temFiltro, passaNosFiltros } from '../util.js';
 
 const linhas = new Map(); // id → elemento (reaproveitado entre renders)
@@ -96,20 +96,21 @@ export function renderizarLista(ui) {
   document.getElementById('h-todas').dataset.n = resto.filter(p => !p.feito).length || '';
   document.getElementById('modo').hidden = filtrando;
   document.getElementById('ordem').hidden = agrupar || !resto.length; // só onde a ordem é automática
+  document.getElementById('ordem-tags').hidden = tagsAtivas().length < 2;
   let blocos;
   const usadasLista = new Set();
 
   if (!resto.length) {
     blocos = [vazio('todas', mensagemVazia(ui, termo, naLista.length, foco.length))];
   } else if (agrupar) {
-    const porTag = new Map(tagsAtivas().map(t => [t.id, []]));
+    const porTag = new Map(tagsNaOrdem().map(t => [t.id, []]));
     const semTag = [];
     for (const p of resto) {
       const primeira = tagsDe(p)[0];
       (primeira ? porTag.get(primeira.id) : semTag).push(p);
     }
     blocos = [];
-    for (const t of tagsAtivas()) {
+    for (const t of tagsNaOrdem()) {
       const itens = porTag.get(t.id);
       if (itens.length) blocos.push(grupo(t.id, t.nome, t.cor, itens, montar(itens, true)));
     }
@@ -121,7 +122,7 @@ export function renderizarLista(ui) {
     // chips; sem tag por último) → data (a prevista da etapa ou, sem ela, o prazo da pendência; sem
     // data por último) → ordem manual. Por data: data → tag → ordem manual. Concluídas de hoje
     // no fim. Por isso não há arraste aqui (a ordem manual se ajusta no modo Agrupar).
-    const posTag = new Map(tagsAtivas().map((t, i) => [t.id, i]));
+    const posTag = new Map(tagsNaOrdem().map((t, i) => [t.id, i]));
     const entradas = [];
     for (const p of resto) {
       const primeira = tagsDe(p)[0];

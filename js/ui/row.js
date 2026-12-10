@@ -2,7 +2,7 @@
 // Na interface as "observações" se chamam "Etapas" (dados continuam em "observacoes").
 
 import { h, icone, realcar, trecho, contem, reconciliar } from './dom.js';
-import { tagsDe, tagsAtivas, observacoesDe, comentariosDe, MAX_COMENTARIO } from '../store.js';
+import { tagsDe, tagsNaOrdem, observacoesDe, comentariosDe, MAX_COMENTARIO } from '../store.js';
 import { ddmm, situacaoPrazo, rotuloPrazo, diasDesde, DIAS_ALERTA_AGUARDANDO } from '../util.js';
 import { lerRascunho } from '../rascunhos.js';
 import { textoComLinks, rotuloComentario, dataHora } from './comentarios.js';
@@ -189,7 +189,7 @@ function atualizarDetalhe(det, p, etapas, feitas, comentarios, o) {
   }));
 
   // TAGS: compactas (só as marcadas + "+ Tag"); "+ Tag" abre a lista completa.
-  const todas = tagsAtivas();
+  const todas = tagsNaOrdem();
   const dTags = det.querySelector('.d-tags');
   // O redesenho troca os chips: guarda qual tinha o foco (teclado) para devolver depois.
   const tagComFoco = dTags.contains(document.activeElement) ? document.activeElement.dataset.tag : null;

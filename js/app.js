@@ -35,6 +35,7 @@ const ui = {
   filtros: lerFiltros(),              // { tags: [ids] (OU entre si), aguardando (E) }
   modo: ler('pend.modo', MODO_PADRAO), // 'agrupar' | 'corrida'
   ordem: ler('pend.ordem', 'tag') === 'data' ? 'data' : 'tag', // ordenação da lista corrida
+  ordemTags: ['az', 'za', 'manual'].find(o => o === ler('pend.ordemTags', 'az')) || 'az', // ordem das tags
   tema: ler('pend.tema', 'auto'),     // 'auto' | 'claro' | 'escuro'
   aberto: null,                       // id do item expandido
   selecionado: null,                  // id do item selecionado pelo teclado/clique
@@ -90,10 +91,19 @@ function render() {
   if (ui.editandoComentario && !comentarioValido(ui.editandoComentario)) ui.editandoComentario = null;
   if (ui.confirmarComentario && !comentarioValido(ui.confirmarComentario)) ui.confirmarComentario = null;
 
+  store.definirOrdemTags(ui.ordemTags);
   renderizarChips($('chips'), abertas, ui.filtros);
   ordemTela = renderizarLista(ui);
   if (ui.selecionado && !ordemTela.includes(ui.selecionado)) ui.selecionado = null;
   for (const b of $('modo').children) b.setAttribute('aria-pressed', String(b.dataset.modo === ui.modo));
+  const [rotuloTags, dicaTags] = {
+    az: ['Tags A→Z', 'Tags em ordem alfabética (A→Z). Toque para inverter'],
+    za: ['Tags Z→A', 'Tags em ordem alfabética invertida (Z→A). Toque para usar a ordem manual'],
+    manual: ['Tags manual', 'Tags na ordem arrastada no painel Tags. Toque para ordem alfabética'],
+  }[ui.ordemTags];
+  $('ordem-tags').lastElementChild.textContent = rotuloTags;
+  $('ordem-tags').title = dicaTags;
+  $('ordem-tags').setAttribute('aria-label', dicaTags);
   const porData = ui.ordem === 'data';
   $('ordem').lastElementChild.textContent = porData ? 'Por data' : 'Por tag';
   $('ordem').title = porData ? 'Ordenado por data. Toque para ordenar por tag' : 'Ordenado por tag e, dentro da tag, por data. Toque para ordenar só por data';
@@ -406,6 +416,11 @@ main.addEventListener('click', e => {
     else ui.filtros.tags = ui.filtros.tags.includes(id) ? ui.filtros.tags.filter(t => t !== id) : [...ui.filtros.tags, id];
     guardarFiltros();
     ui.selecionado = null;
+    return render();
+  }
+  if (e.target.closest('#ordem-tags')) { // um toque alterna: A→Z, Z→A, manual (ordem do painel Tags)
+    ui.ordemTags = { az: 'za', za: 'manual', manual: 'az' }[ui.ordemTags];
+    guardar('pend.ordemTags', ui.ordemTags);
     return render();
   }
   if (e.target.closest('#ordem')) { // um toque alterna a ordenação da lista corrida

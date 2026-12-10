@@ -145,6 +145,18 @@ export function tagsAtivas() {
   return [...dados.tags.values()].filter(t => !t.excluido).sort(porOrdem);
 }
 
+// Ordem de exibição das tags (grupos, chips, lista corrida): 'az' (padrão), 'za' ou 'manual' (a
+// ordem arrastada no painel Tags). Preferência do aparelho, definida pelo app.
+let ordemTags = 'az';
+export function definirOrdemTags(o) { ordemTags = o; }
+const comparaNome = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true }).compare;
+export function tagsNaOrdem() {
+  const tags = tagsAtivas();
+  if (ordemTags === 'manual') return tags;
+  tags.sort((a, b) => comparaNome(a.nome, b.nome));
+  return ordemTags === 'za' ? tags.reverse() : tags;
+}
+
 export function tagAtiva(id) {
   const t = dados.tags.get(id);
   return t && !t.excluido ? t : null;

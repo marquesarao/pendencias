@@ -260,6 +260,10 @@ Configurações com a mensagem) · Só local (sem URL/token).
 - Modo **Agrupar**: grupos pela 1ª tag (cabeçalho fino com rótulo e contagem; "Sem tag" por
   último); a 1ª tag não é repetida na linha (as demais aparecem). Arraste **só dentro do grupo**;
   arrastar nunca altera tags.
+- **Ordem das tags** (v19): botão discreto "⇅ Tags A→Z" ao lado do modo; um toque alterna A→Z
+  (padrão) → Z→A → manual (a ordem arrastada no painel Tags). Vale para os grupos do modo
+  Agrupar, os chips de filtro, a lista corrida "Por tag" e a lista de tags do item. Lembrado por
+  aparelho (`pend.ordemTags`). O painel Tags mostra sempre a ordem manual.
 - Modo **Lista corrida**: todas as tags na linha (até 2 + "+n"). **Ordem automática** (v16): 1ª tag
   (na ordem dos chips; sem tag por último) → data (prevista da etapa ou prazo da pendência; sem
   data por último) → ordem manual; sem arraste neste modo (nem na lista filtrada/busca). Botão discreto **"⇅ Por tag" / "⇅ Por

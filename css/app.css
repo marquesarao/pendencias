@@ -366,7 +366,7 @@ svg {
 }
 .section-head .section-title { margin: 0; }
 .section-head { flex-wrap: wrap; }
-.section-tools { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.section-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; margin-left: auto; }
 /* Ordenação da lista corrida: botão discreto (ícone + "Por tag"/"Por data"); um toque alterna */
 .ordem {
   display: inline-flex; align-items: center; gap: 5px;

@@ -1,12 +1,12 @@
 import { h, icone } from './dom.js';
-import { tagsAtivas } from '../store.js';
+import { tagsNaOrdem } from '../store.js';
 import { FILTRO_AGUARDANDO, temFiltro } from '../util.js';
 
 // Chips de filtro: "Todas", "Aguardando" (só quando há itens aguardando) e uma por tag,
 // com a contagem de abertas. Vários podem ficar ativos (tags: OU; Aguardando: E).
 // "Todas" limpa tudo e fica ativo quando nenhum filtro está ligado.
 export function renderizarChips(raiz, abertas, filtros) {
-  const tags = tagsAtivas();
+  const tags = tagsNaOrdem();
   const contar = id => abertas.filter(p => p.tags.includes(id)).length;
   const aguardando = abertas.filter(p => p.aguardando).length;
 
