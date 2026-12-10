@@ -853,7 +853,8 @@ async function iniciar() {
   arrastavel(main, {
     item: '.row',
     ignorar: 'button, input, textarea, select, label, a, .detail',
-    pode: el => !el.classList.contains('is-done'),
+    // Lista corrida (e lista filtrada/busca) tem ordem automática por tag e data: sem arraste.
+    pode: el => !el.classList.contains('is-done') && !el.closest('[data-grupo="corrida"]'),
     soltar: (zona, el, ids, i) => {
       store.moverPendencia(el.dataset.id, ids[i - 1] || null, ids[i + 1] || null, ids);
       render();

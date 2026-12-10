@@ -432,6 +432,7 @@ body.teclado .row.is-selected > .line { box-shadow: inset 0 0 0 1.5px color-mix(
 .grip svg { width: 16px; height: 16px; }
 @media (hover: hover) { .row:not(.is-done):hover .grip { opacity: 1; } }
 @media (hover: none) { .row .grip { display: none; } }
+[data-grupo="corrida"] .grip { display: none; } /* ordem automática por tag e data: sem arraste */
 
 /* Checkbox */
 .check { display: grid; place-items: center; width: 34px; height: 32px; flex: none; border-radius: 10px; }

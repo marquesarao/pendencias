@@ -260,7 +260,9 @@ Configurações com a mensagem) · Só local (sem URL/token).
 - Modo **Agrupar**: grupos pela 1ª tag (cabeçalho fino com rótulo e contagem; "Sem tag" por
   último); a 1ª tag não é repetida na linha (as demais aparecem). Arraste **só dentro do grupo**;
   arrastar nunca altera tags.
-- Modo **Lista corrida**: todas as tags na linha (até 2 + "+n"). Pendência com etapas em
+- Modo **Lista corrida**: todas as tags na linha (até 2 + "+n"). **Ordem automática** (v16): 1ª tag
+  (na ordem dos chips; sem tag por último) → data (prevista da etapa ou prazo da pendência; sem
+  data por último) → ordem manual; sem arraste neste modo (nem na lista filtrada/busca). Pendência com etapas em
   aberto vira **uma linha por etapa em aberto**, "Pendência → etapa" (v15): ○ conclui a etapa,
   o texto abre a pendência, depois tags, ícone de aguardando, data (a prevista da etapa; sem ela,
   o prazo da pendência) e ☆ (põe a etapa em foco). Com a pendência aberta, volta a linha normal
