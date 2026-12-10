@@ -261,19 +261,36 @@ export function criarObservacao(pendenciaId, { tipo, texto }) {
   const ordem = existentes.length ? existentes[existentes.length - 1].ordem + 1 : 0;
   const agora = Date.now();
   const o = inserir('observacoes', {
-    id: uuid(), pendenciaId, data: new Date(agora).toISOString(), tipo, texto, ordem,
+    id: uuid(), pendenciaId, data: new Date(agora).toISOString(), tipo, texto, foco: false, ordem,
     atualizadoEm: agora, excluido: false,
   });
   persistir([['observacoes', o]]);
   return o;
 }
 
+// Marcar como feita tira a etapa do foco (como concluir uma pendência); reabrir não devolve.
 export function alternarObservacao(id) {
   const o = dados.observacoes.get(id);
   if (!o) return null;
-  const novo = alterar('observacoes', id, { tipo: o.tipo === 'ok' ? 'falta' : 'ok' });
+  const novo = alterar('observacoes', id, o.tipo === 'ok' ? { tipo: 'falta' } : { tipo: 'ok', foco: false });
   persistir([['observacoes', novo]]);
   return novo;
+}
+
+// Etapa em foco: aparece em "Em foco" mesmo que a pendência não esteja. Só etapas em aberto.
+export function alternarFocoObservacao(id) {
+  const o = dados.observacoes.get(id);
+  if (!o || o.tipo === 'ok') return null;
+  const novo = alterar('observacoes', id, { foco: !o.foco });
+  persistir([['observacoes', novo]]);
+  return novo;
+}
+
+// Etapas em foco (em aberto, não excluídas), na ordem do item.
+export function etapasEmFoco() {
+  return [...dados.observacoes.values()]
+    .filter(o => o.foco === true && o.tipo !== 'ok' && !o.excluido)
+    .sort(porOrdem);
 }
 
 export function editarObservacao(id, texto) {

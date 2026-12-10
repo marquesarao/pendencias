@@ -249,14 +249,21 @@ function criarEtapa(id) {
     h('span', { class: 'obs-grip', 'aria-hidden': 'true', title: 'Arrastar para mudar a ordem' }, icone('grip')),
     h('button', { class: 'obs-tipo', type: 'button', 'data-act': 'obs-alternar' }, icone('check')),
     h('span', { class: 'obs-texto', role: 'button', tabindex: '0', 'data-act': 'obs-editar' }),
+    h('button', { class: 'obs-foco', type: 'button', 'data-act': 'obs-foco' }, icone('star')),
     h('button', { class: 'obs-x', type: 'button', 'data-act': 'obs-excluir', 'aria-label': 'Excluir etapa' }, icone('x')));
 }
 
-// Etapa: [○/✓ alterna] [texto — tocar edita no lugar] [× exclui]
+// Etapa: [○/✓ alterna] [texto — tocar edita no lugar] [☆ põe em foco] [× exclui]
 function atualizarEtapa(li, x, o) {
-  li.className = `obs obs-${x.tipo}`;
+  const emFoco = x.foco === true && x.tipo !== 'ok';
+  li.className = `obs obs-${x.tipo}${emFoco ? ' is-foco' : ''}`;
   li.title = `Anotada em ${ddmm(x.data)}`;
   li.querySelector('.obs-tipo').setAttribute('aria-label', x.tipo === 'ok' ? 'Marcar etapa como em aberto' : 'Marcar etapa como feita');
+  const estrela = li.querySelector('.obs-foco');
+  estrela.setAttribute('aria-pressed', String(emFoco));
+  estrela.setAttribute('aria-label', emFoco ? 'Tirar etapa do foco' : 'Pôr etapa em foco');
+  estrela.title = emFoco ? 'Tirar do foco' : 'Pôr em foco';
+  estrela.disabled = x.tipo === 'ok';
 
   const editando = o.editandoEtapa === x.id;
   let texto = li.querySelector('.obs-texto');
@@ -274,6 +281,28 @@ function atualizarEtapa(li, x, o) {
     texto.setAttribute('aria-label', `Editar etapa: ${x.texto}`);
     texto.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp Alt+ArrowDown'); // mover a etapa
   }
+}
+
+// Etapa em foco, na seção "Em foco": [○ conclui a etapa] [texto · pendência — abre a pendência] [★]
+export function criarEtapaFoco(id) {
+  return h('div', { class: 'fetapa', 'data-obs': id, role: 'listitem' },
+    h('button', { class: 'obs-tipo', type: 'button', 'data-act': 'obs-alternar', 'aria-label': 'Marcar etapa como feita' }, icone('check')),
+    h('button', { class: 'fetapa-main', type: 'button', 'data-act': 'abrir-etapa' },
+      h('span', { class: 'fetapa-texto' }),
+      h('span', { class: 'fetapa-pai' })),
+    h('button', {
+      class: 'obs-foco', type: 'button', 'data-act': 'obs-foco', 'aria-pressed': 'true',
+      'aria-label': 'Tirar etapa do foco', title: 'Tirar do foco',
+    }, icone('star')));
+}
+
+export function atualizarEtapaFoco(el, x, p, termo) {
+  el.dataset.pai = p.id;
+  el.querySelector('.fetapa-texto').replaceChildren(realcar(x.texto, termo));
+  el.querySelector('.fetapa-pai').textContent = p.titulo;
+  const main = el.querySelector('.fetapa-main');
+  main.title = `${x.texto} — etapa de “${p.titulo}”`;
+  main.setAttribute('aria-label', `Etapa: ${x.texto}. Abrir a pendência ${p.titulo}`);
 }
 
 function criarComentario(id) {

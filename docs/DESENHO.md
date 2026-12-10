@@ -51,7 +51,7 @@ README.md, .gitignore
 | Aba | Colunas |
 |---|---|
 | `pendencias` | id, titulo, tags, foco, feito, feitoEm, prazo, aguardando, **aguardandoEm**, ordem, criadoEm, atualizadoEm, excluido, **servidorEm** |
-| `observacoes` | id, pendenciaId, data, tipo, texto, ordem, atualizadoEm, excluido, **servidorEm** |
+| `observacoes` | id, pendenciaId, data, tipo, texto, ordem, atualizadoEm, excluido, **servidorEm**, **foco** |
 | `tags` | id, nome, cor, ordem, atualizadoEm, excluido, **servidorEm** |
 | `comentarios` | id, pendenciaId, **criadoEm**, texto, **editadoEm**, atualizadoEm, excluido, servidorEm |
 
@@ -78,7 +78,7 @@ IndexedDB imediatamente.
 | Store | Chave | Conteúdo |
 |---|---|---|
 | `pendencias` | `id` | `{id, titulo, tags:[id…], foco, feito, feitoEm, prazo, aguardando, aguardandoEm, ordem, criadoEm, atualizadoEm, excluido}` |
-| `observacoes` | `id` (índice `pendenciaId`) | `{id, pendenciaId, data, tipo, texto, ordem, atualizadoEm, excluido}` |
+| `observacoes` | `id` (índice `pendenciaId`) | `{id, pendenciaId, data, tipo, texto, foco, ordem, atualizadoEm, excluido}` (`foco` ausente em linhas antigas = falso) |
 | `tags` | `id` | `{id, nome, cor, ordem, atualizadoEm, excluido}` |
 | `comentarios` | `id` (índice `pendenciaId`) | `{id, pendenciaId, criadoEm, texto, editadoEm, atualizadoEm, excluido}` |
 | `outbox` | `"tabela:id"` | `{table, row}` — foto completa e mais recente da linha |
@@ -387,6 +387,16 @@ contando linhas inteiras na primeira tela: **antes 7** (Agrupar, padrão) / 8 (L
     (topo: 1ª − 1; fim: última + 1). Se as vizinhas estiverem coladas (diferença < 1e-6), renumera
     o item inteiro 0, 1, 2… Cada etapa alterada ganha novo `atualizadoEm` e entra na fila; a
     planilha guarda o valor na coluna `ordem` da aba `observacoes` (pode ser fracionário/negativo).
+- **Etapa em foco** (cache v10): estrela ☆ em cada etapa em aberto (entre o texto e o ×; no
+  desktop aparece no hover, marcada fica sempre à vista; etapa feita não tem estrela). Marcada, a
+  etapa aparece na seção "Em foco" como uma linha própria — ○ (conclui a etapa), texto + título da
+  pendência em cinza (tocar abre a pendência), ★ (tira do foco) — depois das pendências em foco,
+  na ordem das pendências a que pertencem. A pendência **continua em "Todas"** (a não ser que ela
+  mesma esteja em foco). Conta no número de "Em foco"; segue os filtros e a busca da pendência;
+  some enquanto a pendência está concluída. Concluir a etapa tira do foco (reabrir não devolve).
+  Essas linhas não entram no arraste nem na navegação por ↑↓ (são alcançadas com Tab). Dados:
+  coluna `foco` em `observacoes`; `sync.js` mantém o valor local quando a planilha ainda não tem
+  a coluna (Code.gs antigo).
 - **Implementação:** as linhas de etapa são reaproveitadas por id (não recriadas a cada render),
   para o campo não perder o foco quando chega uma sincronização e para o toque em outra etapa
   não ser "engolido" quando a edição anterior salva e redesenha.
@@ -693,6 +703,8 @@ definida; cada uma passa por desenho e aprovação antes de ser implementada.
   (valem também para itens e tags): a origem passou a ser o ponto onde o botão/dedo desceu (um
   movimento rápido não perde mais o deslocamento inicial) e o empate no centro do vizinho conta
   a favor do sentido do arraste (folga de 1 px).
+- 2026-12-10 — Etapa em foco (cache v10): estrela na etapa, linha própria em "Em foco", coluna
+  `foco` em `observacoes` — ver "Item aberto: layout". Ordem de publicação: README 1.9.
 - 2026-11-03 — Comentários na pendência (cache v8). Decisões aprovadas: **aba nova
   `comentarios`** (não reaproveitar `observacoes`: um aparelho na v7 mostraria a nota como etapa
   e um toque no ○ a transformaria em etapa); `editadoEm` em coluna própria (derivar de

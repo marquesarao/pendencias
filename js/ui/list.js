@@ -1,11 +1,12 @@
 // Seções "Em foco" e "Todas": seleção do que aparece, agrupamento, estados vazios.
 
 import { h, icone, reconciliar, contem } from './dom.js';
-import { criarLinha, atualizarLinha, ajustarAltura, medirComentarios } from './row.js';
-import { pendenciasAtivas, tagsDe, tagsAtivas, observacoesDe, comentariosDe } from '../store.js';
+import { criarLinha, atualizarLinha, ajustarAltura, medirComentarios, criarEtapaFoco, atualizarEtapaFoco } from './row.js';
+import { pendenciasAtivas, tagsDe, tagsAtivas, observacoesDe, comentariosDe, etapasEmFoco } from '../store.js';
 import { ehHoje, temFiltro, passaNosFiltros } from '../util.js';
 
 const linhas = new Map(); // id → elemento (reaproveitado entre renders)
+const linhasEtapa = new Map(); // id da etapa em foco → elemento
 const grupos = new Map(); // chave → { el, zona, cab }
 const vazios = new Map(); // chave → elemento
 
@@ -65,12 +66,27 @@ export function renderizarLista(ui) {
   const secFoco = document.getElementById('sec-foco');
   const zonaFoco = document.getElementById('foco');
   const filtrando = temFiltro(ui.filtros) || !!termo;
-  secFoco.hidden = filtrando && !foco.length;
-  secFoco.classList.toggle('is-vazio', !foco.length); // celular: vira uma linha fina
-  document.getElementById('h-foco').dataset.n = foco.length || '';
-  reconciliar(zonaFoco, foco.length ? montar(foco, false) : [vazio('foco', [
+  // Etapas em foco: depois das pendências em foco, na ordem das pendências a que pertencem.
+  // Valem os mesmos filtros/busca da pendência; pendência concluída não mostra etapa em foco.
+  const pais = new Map(visiveis.filter(p => !p.feito).map((p, i) => [p.id, { p, i }]));
+  const etapasFoco = etapasEmFoco().filter(x => pais.has(x.pendenciaId))
+    .sort((a, b) => (pais.get(a.pendenciaId).i - pais.get(b.pendenciaId).i) || (a.ordem - b.ordem));
+  const nosEtapa = etapasFoco.map(x => {
+    let el = linhasEtapa.get(x.id);
+    if (!el) { el = criarEtapaFoco(x.id); linhasEtapa.set(x.id, el); }
+    atualizarEtapaFoco(el, x, pais.get(x.pendenciaId).p, termo);
+    return el;
+  });
+  const usadasEtapa = new Set(etapasFoco.map(x => x.id));
+  for (const id of linhasEtapa.keys()) if (!usadasEtapa.has(id)) linhasEtapa.delete(id);
+
+  const totalFoco = foco.length + etapasFoco.length;
+  secFoco.hidden = filtrando && !totalFoco;
+  secFoco.classList.toggle('is-vazio', !totalFoco); // celular: vira uma linha fina
+  document.getElementById('h-foco').dataset.n = totalFoco || '';
+  reconciliar(zonaFoco, totalFoco ? [...montar(foco, false), ...nosEtapa] : [vazio('foco', [
     icone('star'),
-    h('span', { class: 'so-desktop', text: 'Nada em foco. Toque na estrela de um item para trazê-lo para cá.' }),
+    h('span', { class: 'so-desktop', text: 'Nada em foco. Toque na estrela de um item ou de uma etapa para trazê-lo para cá.' }),
     h('span', { class: 'so-celular', text: 'Nada em foco — toque na estrela de um item' }),
   ])]);
 

@@ -578,7 +578,7 @@ body.teclado .row.is-selected > .line { box-shadow: inset 0 0 0 1.5px color-mix(
 .obs-list { list-style: none; margin: 0; padding: 0; }
 .obs {
   position: relative;
-  display: grid; grid-template-columns: 24px 1fr 28px; align-items: start; gap: 6px;
+  display: grid; grid-template-columns: 24px 1fr 28px 28px; align-items: start; gap: 6px;
   padding: 7px 0;
   font-size: 14px; line-height: 1.45;
   border-bottom: 1px solid var(--sunken-line);
@@ -648,6 +648,49 @@ body.teclado .row.is-selected > .line { box-shadow: inset 0 0 0 1.5px color-mix(
   transition: opacity .15s, background .15s;
 }
 .obs-x svg { width: 14px; height: 14px; }
+/* Estrela da etapa: põe só a etapa em "Em foco". Como o ×, aparece no hover; marcada, fica à vista. */
+.obs-foco {
+  display: grid; place-items: center; width: 26px; height: 22px;
+  color: var(--muted-ui); border-radius: 7px; opacity: 0;
+  transition: opacity .15s, color .15s;
+}
+.obs-foco svg { width: 15px; height: 15px; transition: fill .2s, stroke .2s; }
+.obs-foco:hover { color: var(--star); }
+.obs-foco:disabled { visibility: hidden; }
+.obs-foco[aria-pressed="true"] { opacity: 1; }
+.obs-foco[aria-pressed="true"] svg { fill: var(--star); stroke: var(--star); }
+.obs:hover .obs-foco, .obs-foco:focus-visible { opacity: 1; }
+@media (hover: none) { .obs-foco { opacity: 1; } }
+
+/* Etapa em foco na seção "Em foco": ○ conclui, o texto abre a pendência, ★ tira do foco */
+.fetapa {
+  display: flex; align-items: center; gap: 2px;
+  min-height: var(--row-h); padding: 0 2px;
+  border-radius: 11px;
+}
+.fetapa .obs-tipo { width: 34px; height: 32px; margin: 0; flex: none; border-radius: 10px; }
+.fetapa .obs-foco { width: 36px; height: 32px; flex: none; border-radius: 10px; }
+.fetapa .obs-foco svg { width: 18px; height: 18px; }
+.fetapa-main {
+  display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0 8px;
+  flex: 1; min-width: 0; min-height: var(--row-h);
+  padding: 0 4px; text-align: left; cursor: pointer;
+}
+.fetapa-texto {
+  flex: 0 1 auto; min-width: 0;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-weight: 520; letter-spacing: -.005em;
+}
+.fetapa-pai {
+  flex: 0 10 auto; min-width: 48px;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-size: 12.5px; font-weight: 600; color: var(--muted);
+}
+.fetapa-pai::before { content: "· "; }
+@media (hover: hover) {
+  .fetapa:hover { background: color-mix(in srgb, var(--focus-line) 35%, transparent); }
+}
+
 .obs:hover .obs-x, .obs-x:focus-visible { opacity: 1; }
 .obs-x:hover { background: var(--danger-soft); color: var(--danger); }
 @media (hover: none) { .obs-x { opacity: 1; } }
@@ -1065,16 +1108,22 @@ body.arrastando-algo { cursor: grabbing; user-select: none; -webkit-user-select:
   .editar svg { width: 19px; height: 19px; }
   .d-sec { padding: 20px 0; }
   .d-sec:first-child { padding-top: 6px; }
-  .obs { grid-template-columns: 26px 1fr 32px; padding: 9px 0; font-size: 14.5px; }
+  .obs { grid-template-columns: 26px 1fr 32px 32px; padding: 9px 0; font-size: 14.5px; }
   .obs-tipo { width: 26px; height: 26px; }
-  .obs-x { width: 32px; height: 28px; margin-top: -2px; }
+  .obs-x, .obs-foco { width: 32px; height: 28px; margin-top: -2px; }
+  .fetapa { align-items: flex-start; }
+  .fetapa .obs-tipo, .fetapa .obs-foco { width: 40px; height: var(--row-h); margin: 0; }
+  .fetapa-main { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: center; gap: 1px; padding: 7px 2px; }
+  .fetapa-texto { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; }
+  .fetapa-pai { font-size: 12px; }
+  .fetapa-pai::before { content: none; }
   .obs-new { height: 46px; }
   /* Alvo de toque confortável: o texto ocupa a altura toda da linha (≥ 44 px), sem sobrepor a
      etapa vizinha; ○ e × alinhados à primeira linha do texto. */
   .obs { padding: 0; }
   .obs-texto { margin: 0 -6px; padding: 12px 6px; }
   .obs-tipo { margin-top: 10px; }
-  .obs-x { margin-top: 8px; }
+  .obs-x, .obs .obs-foco { margin-top: 8px; }
   .obs-edit { margin: 8px -6px; padding: 3px 5px; }
   .pill, .link-danger, .btn-sm { height: 38px; }
   /* Comentários: todo botão novo com alvo de toque ≥ 44 × 44 px (como o resto do app) */
@@ -1117,7 +1166,8 @@ body.arrastando-algo { cursor: grabbing; user-select: none; -webkit-user-select:
    (etapas, prazo, aguardando), título um degrau menor; alvos de toque continuam ≥ 44 px. */
 @media (max-width: 600px) {
   :root { --row-h: 44px; }
-  .check, .star { width: 44px; }
+  .check, .star, .fetapa .obs-tipo, .fetapa .obs-foco { width: 44px; }
+  .fetapa-texto { font-size: 14.5px; line-height: 1.3; }
   .line-main { padding: 5px 2px; column-gap: 7px; row-gap: 1px; align-items: flex-start; }
   .line-dots { display: inline-flex; margin-top: 5px; }
   .line-dots[hidden] { display: none; }

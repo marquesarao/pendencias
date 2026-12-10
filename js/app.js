@@ -435,6 +435,13 @@ main.addEventListener('click', e => {
       return;
     case 'obs-editar': return editarEtapa(alvo.closest('[data-obs]').dataset.obs);
     case 'obs-alternar': store.alternarObservacao(alvo.closest('[data-obs]').dataset.obs); break;
+    case 'obs-foco': store.alternarFocoObservacao(alvo.closest('[data-obs]').dataset.obs); break;
+    case 'abrir-etapa': { // etapa na seção "Em foco": abre a pendência a que ela pertence
+      const pai = alvo.closest('[data-pai]').dataset.pai;
+      if (ui.aberto !== pai) definirAberto(pai);
+      linhaEl(pai)?.scrollIntoView({ block: 'nearest', behavior: reduzirMovimento() ? 'auto' : 'smooth' });
+      return;
+    }
     case 'obs-excluir': {
       const obsId = alvo.closest('[data-obs]').dataset.obs;
       store.excluirObservacao(obsId);
@@ -644,7 +651,7 @@ document.addEventListener('click', e => {
   const caminho = e.composedPath().filter(n => n instanceof Element);
   const dentro = caminho.some(n =>
     (n.classList.contains('row') && n.dataset.id === ui.aberto) ||
-    n.matches('.toasts, dialog, .tools, .sync'));
+    n.matches('.toasts, dialog, .tools, .sync, .fetapa'));
   if (!dentro) return definirAberto(null);
   // Lista completa de tags aberta: tocar fora dela (mesmo dentro do item) recolhe a lista.
   if (ui.tagsAbertas && !caminho.some(n => n.matches('.d-tags, .toasts, dialog'))) {

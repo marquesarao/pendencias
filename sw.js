@@ -2,7 +2,7 @@
 // A cada publicação, AUMENTE A VERSÃO abaixo — é isso que faz os aparelhos baixarem a nova.
 // Todos os caminhos são relativos à pasta do sw.js (funciona em /pendencias/ e em localhost).
 
-const VERSAO = 'v9';
+const VERSAO = 'v10';
 const CACHE = `pendencias-${VERSAO}`;
 
 const SHELL = [

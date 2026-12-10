@@ -92,6 +92,11 @@ function daRede(table, r) {
     // Planilha ainda sem a coluna (Code.gs antigo) → sem data; o app mostra "aguardando" sem contador.
     row.aguardandoEm = String(r.aguardandoEm || '');
   }
+  if (table === 'observacoes') {
+    // Planilha ainda sem a coluna foco (Code.gs antigo): a resposta não traz o campo, e a estrela
+    // marcada neste aparelho é mantida em vez de se perder a cada sincronização.
+    row.foco = 'foco' in r ? r.foco === true : store.dados.observacoes.get(r.id)?.foco === true;
+  }
   if (table === 'comentarios') {
     for (const c of ['criadoEm', 'texto', 'editadoEm']) row[c] = String(r[c] || '');
   } else {
