@@ -51,7 +51,7 @@ README.md, .gitignore
 | Aba | Colunas |
 |---|---|
 | `pendencias` | id, titulo, tags, foco, feito, feitoEm, prazo, aguardando, **aguardandoEm**, ordem, criadoEm, atualizadoEm, excluido, **servidorEm** |
-| `observacoes` | id, pendenciaId, data, tipo, texto, ordem, atualizadoEm, excluido, **servidorEm**, **foco** |
+| `observacoes` | id, pendenciaId, data, tipo, texto, ordem, atualizadoEm, excluido, **servidorEm**, **foco**, **prazo**, **feitoEm** |
 | `tags` | id, nome, cor, ordem, atualizadoEm, excluido, **servidorEm** |
 | `comentarios` | id, pendenciaId, **criadoEm**, texto, **editadoEm**, atualizadoEm, excluido, servidorEm |
 
@@ -78,7 +78,7 @@ IndexedDB imediatamente.
 | Store | Chave | Conteúdo |
 |---|---|---|
 | `pendencias` | `id` | `{id, titulo, tags:[id…], foco, feito, feitoEm, prazo, aguardando, aguardandoEm, ordem, criadoEm, atualizadoEm, excluido}` |
-| `observacoes` | `id` (índice `pendenciaId`) | `{id, pendenciaId, data, tipo, texto, foco, ordem, atualizadoEm, excluido}` (`foco` ausente em linhas antigas = falso) |
+| `observacoes` | `id` (índice `pendenciaId`) | `{id, pendenciaId, data, tipo, texto, foco, prazo, feitoEm, ordem, atualizadoEm, excluido}` (campos ausentes em linhas antigas = falso/vazio) |
 | `tags` | `id` | `{id, nome, cor, ordem, atualizadoEm, excluido}` |
 | `comentarios` | `id` (índice `pendenciaId`) | `{id, pendenciaId, criadoEm, texto, editadoEm, atualizadoEm, excluido}` |
 | `outbox` | `"tabela:id"` | `{table, row}` — foto completa e mais recente da linha |
@@ -397,6 +397,15 @@ contando linhas inteiras na primeira tela: **antes 7** (Agrupar, padrão) / 8 (L
   Essas linhas não entram no arraste nem na navegação por ↑↓ (são alcançadas com Tab). Dados:
   coluna `foco` em `observacoes`; `sync.js` mantém o valor local quando a planilha ainda não tem
   a coluna (Code.gs antigo).
+- **Datas da etapa** (cache v13): cada etapa em aberto tem uma **data prevista** opcional — botão
+  com ícone de calendário entre o texto e a estrela (sem data: só o ícone, no hover do desktop;
+  com data: "18/12", "hoje", "amanhã"; laranja no dia, vermelho vencida). O botão abre o
+  calendário do aparelho (`showPicker()` num campo de data invisível); "Limpar" no calendário tira
+  a data. Marcar a etapa como feita grava **`feitoEm`** (ISO) e a linha passa a mostrar
+  "feita dd/mm" (dica com data e hora, e a data prevista se havia); reabrir limpa `feitoEm`. Etapa
+  criada com "ok …" já nasce com `feitoEm`. Etapas feitas antes da v13 não têm a data. A data
+  prevista também aparece na linha da etapa em "Em foco". Dados: colunas `prazo` (AAAA-MM-DD) e
+  `feitoEm` em `observacoes`, com a mesma proteção de `foco` em `sync.js`.
 - **Implementação:** as linhas de etapa são reaproveitadas por id (não recriadas a cada render),
   para o campo não perder o foco quando chega uma sincronização e para o toque em outra etapa
   não ser "engolido" quando a edição anterior salva e redesenha.
@@ -703,6 +712,8 @@ definida; cada uma passa por desenho e aprovação antes de ser implementada.
   (valem também para itens e tags): a origem passou a ser o ponto onde o botão/dedo desceu (um
   movimento rápido não perde mais o deslocamento inicial) e o empate no centro do vizinho conta
   a favor do sentido do arraste (folga de 1 px).
+- 2026-12-10 — Datas da etapa (cache v13): data prevista e "feita em" — colunas `prazo` e
+  `feitoEm` em `observacoes`. Ordem de publicação: README 1.9.
 - 2026-12-10 — Etapa em foco (cache v10): estrela na etapa, linha própria em "Em foco", coluna
   `foco` em `observacoes` — ver "Item aberto: layout". Ordem de publicação: README 1.9.
 - 2026-11-03 — Comentários na pendência (cache v8). Decisões aprovadas: **aba nova

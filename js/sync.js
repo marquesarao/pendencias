@@ -93,9 +93,12 @@ function daRede(table, r) {
     row.aguardandoEm = String(r.aguardandoEm || '');
   }
   if (table === 'observacoes') {
-    // Planilha ainda sem a coluna foco (Code.gs antigo): a resposta não traz o campo, e a estrela
-    // marcada neste aparelho é mantida em vez de se perder a cada sincronização.
-    row.foco = 'foco' in r ? r.foco === true : store.dados.observacoes.get(r.id)?.foco === true;
+    // Planilha ainda sem a coluna (Code.gs antigo): a resposta não traz o campo, e o valor
+    // marcado neste aparelho é mantido em vez de se perder a cada sincronização.
+    const local = store.dados.observacoes.get(r.id);
+    row.foco = 'foco' in r ? r.foco === true : local?.foco === true;
+    // prazo (data prevista) e feitoEm (quando a etapa foi feita): mesma regra.
+    for (const c of ['prazo', 'feitoEm']) row[c] = String((c in r ? r[c] : local?.[c]) || '');
   }
   if (table === 'comentarios') {
     for (const c of ['criadoEm', 'texto', 'editadoEm']) row[c] = String(r[c] || '');

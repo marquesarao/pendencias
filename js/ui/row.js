@@ -249,12 +249,36 @@ function criarEtapa(id) {
     h('span', { class: 'obs-grip', 'aria-hidden': 'true', title: 'Arrastar para mudar a ordem' }, icone('grip')),
     h('button', { class: 'obs-tipo', type: 'button', 'data-act': 'obs-alternar' }, icone('check')),
     h('span', { class: 'obs-texto', role: 'button', tabindex: '0', 'data-act': 'obs-editar' }),
+    // Data: em aberto = data prevista (botão abre o calendário do aparelho); feita = "feita dd/mm".
+    h('span', { class: 'obs-data' },
+      h('button', { class: 'obs-prazo num', type: 'button', 'data-act': 'obs-prazo' }, icone('cal'), h('span', { class: 'obs-prazo-rotulo' })),
+      h('input', { class: 'obs-prazo-campo', type: 'date', tabindex: '-1', 'aria-hidden': 'true' }),
+      h('span', { class: 'obs-feita num' })),
     h('button', { class: 'obs-foco', type: 'button', 'data-act': 'obs-foco' }, icone('star')),
     h('button', { class: 'obs-x', type: 'button', 'data-act': 'obs-excluir', 'aria-label': 'Excluir etapa' }, icone('x')));
 }
 
-// Etapa: [○/✓ alterna] [texto — tocar edita no lugar] [☆ põe em foco] [× exclui]
+const dataBr = chave => chave.split('-').reverse().join('/');
+
+// Etapa: [○/✓ alterna] [texto — tocar edita no lugar] [data prevista / feita em] [☆ foco] [× exclui]
 function atualizarEtapa(li, x, o) {
+  const feita = x.tipo === 'ok';
+  const prazo = x.prazo || '';
+  const botaoPrazo = li.querySelector('.obs-prazo');
+  botaoPrazo.hidden = feita;
+  botaoPrazo.className = `obs-prazo num${prazo ? ` is-on prazo-${situacaoPrazo(prazo)}` : ''}`;
+  botaoPrazo.querySelector('.obs-prazo-rotulo').textContent = prazo ? rotuloPrazo(prazo) : '';
+  botaoPrazo.title = prazo ? `Data prevista: ${dataBr(prazo)}` : 'Definir data prevista';
+  botaoPrazo.setAttribute('aria-label', prazo ? `Data prevista: ${dataBr(prazo)}. Alterar` : 'Definir data prevista da etapa');
+  const campoPrazo = li.querySelector('.obs-prazo-campo');
+  if (document.activeElement !== campoPrazo && campoPrazo.value !== prazo) campoPrazo.value = prazo;
+  const feitaEm = li.querySelector('.obs-feita');
+  feitaEm.hidden = !(feita && x.feitoEm);
+  if (feita && x.feitoEm) {
+    feitaEm.textContent = `feita ${ddmm(x.feitoEm)}`;
+    feitaEm.title = `Feita em ${dataHora(x.feitoEm)}${prazo ? ` · prevista para ${dataBr(prazo)}` : ''}`;
+  }
+
   const emFoco = x.foco === true && x.tipo !== 'ok';
   li.className = `obs obs-${x.tipo}${emFoco ? ' is-foco' : ''}`;
   li.title = `Anotada em ${ddmm(x.data)}`;
@@ -291,6 +315,7 @@ export function criarEtapaFoco(id) {
       h('span', { class: 'fetapa-pai' }),
       h('span', { class: 'fetapa-seta', 'aria-hidden': 'true', text: '→' }),
       h('span', { class: 'fetapa-texto' })),
+    h('span', { class: 'fetapa-prazo num' }),
     h('button', {
       class: 'obs-foco', type: 'button', 'data-act': 'obs-foco', 'aria-pressed': 'true',
       'aria-label': 'Tirar etapa do foco', title: 'Tirar do foco',
@@ -301,6 +326,11 @@ export function atualizarEtapaFoco(el, x, p, termo) {
   el.dataset.pai = p.id;
   el.querySelector('.fetapa-texto').replaceChildren(realcar(x.texto, termo));
   el.querySelector('.fetapa-pai').textContent = p.titulo;
+  const prazo = el.querySelector('.fetapa-prazo');
+  prazo.hidden = !x.prazo;
+  prazo.className = `fetapa-prazo num${x.prazo ? ` prazo-${situacaoPrazo(x.prazo)}` : ''}`;
+  prazo.title = x.prazo ? `Data prevista: ${dataBr(x.prazo)}` : '';
+  prazo.replaceChildren(...(x.prazo ? [icone('cal'), rotuloPrazo(x.prazo)] : []));
   const main = el.querySelector('.fetapa-main');
   main.title = `${x.texto} — etapa de “${p.titulo}”`;
   main.setAttribute('aria-label', `Etapa: ${x.texto}. Abrir a pendência ${p.titulo}`);

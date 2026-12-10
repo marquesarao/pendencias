@@ -261,18 +261,31 @@ export function criarObservacao(pendenciaId, { tipo, texto }) {
   const ordem = existentes.length ? existentes[existentes.length - 1].ordem + 1 : 0;
   const agora = Date.now();
   const o = inserir('observacoes', {
-    id: uuid(), pendenciaId, data: new Date(agora).toISOString(), tipo, texto, foco: false, ordem,
+    id: uuid(), pendenciaId, data: new Date(agora).toISOString(), tipo, texto, foco: false,
+    prazo: '', feitoEm: tipo === 'ok' ? new Date(agora).toISOString() : '', ordem,
     atualizadoEm: agora, excluido: false,
   });
   persistir([['observacoes', o]]);
   return o;
 }
 
-// Marcar como feita tira a etapa do foco (como concluir uma pendência); reabrir não devolve.
+// Marcar como feita tira a etapa do foco (como concluir uma pendência; reabrir não devolve) e
+// grava quando foi feita (feitoEm); reabrir limpa a data.
 export function alternarObservacao(id) {
   const o = dados.observacoes.get(id);
   if (!o) return null;
-  const novo = alterar('observacoes', id, o.tipo === 'ok' ? { tipo: 'falta' } : { tipo: 'ok', foco: false });
+  const novo = alterar('observacoes', id, o.tipo === 'ok'
+    ? { tipo: 'falta', feitoEm: '' }
+    : { tipo: 'ok', foco: false, feitoEm: new Date().toISOString() });
+  persistir([['observacoes', novo]]);
+  return novo;
+}
+
+// Data prevista da etapa ("AAAA-MM-DD"; vazio = sem data).
+export function definirPrazoObservacao(id, prazo) {
+  const o = dados.observacoes.get(id);
+  if (!o || (o.prazo || '') === prazo) return o || null;
+  const novo = alterar('observacoes', id, { prazo });
   persistir([['observacoes', novo]]);
   return novo;
 }

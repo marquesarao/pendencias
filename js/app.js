@@ -435,6 +435,11 @@ main.addEventListener('click', e => {
       return;
     case 'obs-editar': return editarEtapa(alvo.closest('[data-obs]').dataset.obs);
     case 'obs-alternar': store.alternarObservacao(alvo.closest('[data-obs]').dataset.obs); break;
+    case 'obs-prazo': { // abre o calendário do aparelho; a escolha chega no evento "change"
+      const campo = alvo.parentElement.querySelector('.obs-prazo-campo');
+      try { campo.showPicker(); } catch (_) { campo.focus(); campo.click(); }
+      return;
+    }
     case 'obs-foco': store.alternarFocoObservacao(alvo.closest('[data-obs]').dataset.obs); break;
     case 'abrir-etapa': { // etapa na seção "Em foco": abre a pendência a que ela pertence
       const pai = alvo.closest('[data-pai]').dataset.pai;
@@ -519,6 +524,10 @@ main.addEventListener('focusout', e => {
 
 main.addEventListener('change', e => {
   const t = e.target;
+  if (t.matches('.obs-prazo-campo')) { // data prevista da etapa
+    store.definirPrazoObservacao(t.closest('[data-obs]').dataset.obs, t.value || '');
+    return render();
+  }
   const id = t.closest('.row')?.dataset.id;
   if (!id) return;
   if (t.matches('[data-campo="prazo"]')) { store.editarPendencia(id, { prazo: t.value || '' }); t.blur(); }

@@ -205,8 +205,9 @@ Por que nessa ordem:
 - Aparelhos que ainda estão com o app antigo (antes de tocar em "Atualizar") **não apagam** o
   campo novo: o Apps Script mantém o valor de qualquer coluna que não venha no envio.
 
-A **v10** (etapa em foco) segue este mesmo roteiro: a coluna nova é `foco`, na aba `observacoes`
-(registro: `Aba "observacoes": colunas criadas: foco.`). Se o app v10 for publicado antes do Apps
+A **v10** (etapa em foco) e a **v13** (datas da etapa) seguem este mesmo roteiro: as colunas novas
+são `foco` (v10), `prazo` e `feitoEm` (v13), na aba `observacoes` (registro da v13:
+`Aba "observacoes": colunas criadas: prazo, feitoEm.`). Se o app v10 for publicado antes do Apps
 Script, a estrela da etapa vale só no aparelho em que foi marcada (não se perde, mas não chega
 aos outros) até o script novo ser implantado.
 

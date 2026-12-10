@@ -21,9 +21,10 @@ const TABELAS = {
   // as colunas são localizadas pelo nome, então a posição não importa).
   pendencias: ['id', 'titulo', 'tags', 'foco', 'feito', 'feitoEm', 'prazo', 'aguardando',
     'aguardandoEm', 'ordem', 'criadoEm', 'atualizadoEm', 'excluido', 'servidorEm'],
-  // foco (etapa em foco): acrescentada depois, como aguardandoEm — setupSheets cria a coluna no fim.
+  // foco (etapa em foco), prazo (data prevista, AAAA-MM-DD) e feitoEm (ISO de quando a etapa foi
+  // feita): acrescentadas depois, como aguardandoEm — setupSheets cria as colunas no fim.
   observacoes: ['id', 'pendenciaId', 'data', 'tipo', 'texto', 'ordem', 'atualizadoEm',
-    'excluido', 'servidorEm', 'foco'],
+    'excluido', 'servidorEm', 'foco', 'prazo', 'feitoEm'],
   tags: ['id', 'nome', 'cor', 'ordem', 'atualizadoEm', 'excluido', 'servidorEm'],
   // Comentários (registro de reunião/conversa) — aba acrescentada depois, criada por setupSheets().
   // criadoEm: ISO do momento da criação (o app nunca o muda). editadoEm: vazio = nunca editado.
