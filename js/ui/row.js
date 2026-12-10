@@ -283,13 +283,14 @@ function atualizarEtapa(li, x, o) {
   }
 }
 
-// Etapa em foco, na seção "Em foco": [○ conclui a etapa] [texto · pendência — abre a pendência] [★]
+// Etapa em foco, na seção "Em foco": [○ conclui a etapa] [pendência → texto — abre a pendência] [★]
 export function criarEtapaFoco(id) {
   return h('div', { class: 'fetapa', 'data-obs': id, role: 'listitem' },
     h('button', { class: 'obs-tipo', type: 'button', 'data-act': 'obs-alternar', 'aria-label': 'Marcar etapa como feita' }, icone('check')),
     h('button', { class: 'fetapa-main', type: 'button', 'data-act': 'abrir-etapa' },
-      h('span', { class: 'fetapa-texto' }),
-      h('span', { class: 'fetapa-pai' })),
+      h('span', { class: 'fetapa-pai' }),
+      h('span', { class: 'fetapa-seta', 'aria-hidden': 'true', text: '→' }),
+      h('span', { class: 'fetapa-texto' })),
     h('button', {
       class: 'obs-foco', type: 'button', 'data-act': 'obs-foco', 'aria-pressed': 'true',
       'aria-label': 'Tirar etapa do foco', title: 'Tirar do foco',

@@ -681,12 +681,13 @@ body.teclado .row.is-selected > .line { box-shadow: inset 0 0 0 1.5px color-mix(
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   font-weight: 520; letter-spacing: -.005em;
 }
+/* "Pendência → etapa": a pendência em tom mais suave, a etapa com o peso de um título */
 .fetapa-pai {
   flex: 0 10 auto; min-width: 48px;
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-  font-size: 12.5px; font-weight: 600; color: var(--muted);
+  font-weight: 520; letter-spacing: -.005em; color: var(--text-2);
 }
-.fetapa-pai::before { content: "· "; }
+.fetapa-seta { flex: none; color: var(--muted); }
 @media (hover: hover) {
   .fetapa:hover { background: color-mix(in srgb, var(--focus-line) 35%, transparent); }
 }
@@ -1115,8 +1116,10 @@ body.arrastando-algo { cursor: grabbing; user-select: none; -webkit-user-select:
   .fetapa .obs-tipo, .fetapa .obs-foco { width: 40px; height: var(--row-h); margin: 0; }
   .fetapa-main { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: center; gap: 1px; padding: 7px 2px; }
   .fetapa-texto { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; }
-  .fetapa-pai { font-size: 12px; }
-  .fetapa-pai::before { content: none; }
+  /* Celular: pendência numa linha pequena em cima ("Projeto VPO →"), etapa embaixo */
+  .fetapa-pai { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .fetapa-pai::after { content: " →"; }
+  .fetapa-seta { display: none; }
   .obs-new { height: 46px; }
   /* Alvo de toque confortável: o texto ocupa a altura toda da linha (≥ 44 px), sem sobrepor a
      etapa vizinha; ○ e × alinhados à primeira linha do texto. */

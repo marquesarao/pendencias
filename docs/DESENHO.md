@@ -389,8 +389,8 @@ contando linhas inteiras na primeira tela: **antes 7** (Agrupar, padrão) / 8 (L
     planilha guarda o valor na coluna `ordem` da aba `observacoes` (pode ser fracionário/negativo).
 - **Etapa em foco** (cache v10): estrela ☆ em cada etapa em aberto (entre o texto e o ×; no
   desktop aparece no hover, marcada fica sempre à vista; etapa feita não tem estrela). Marcada, a
-  etapa aparece na seção "Em foco" como uma linha própria — ○ (conclui a etapa), texto + título da
-  pendência em cinza (tocar abre a pendência), ★ (tira do foco) — depois das pendências em foco,
+  etapa aparece na seção "Em foco" como uma linha própria — ○ (conclui a etapa), "Pendência → etapa"
+  (v11; no celular a pendência fica numa linha pequena acima; tocar abre a pendência), ★ (tira do foco) — depois das pendências em foco,
   na ordem das pendências a que pertencem. A pendência **continua em "Todas"** (a não ser que ela
   mesma esteja em foco). Conta no número de "Em foco"; segue os filtros e a busca da pendência;
   some enquanto a pendência está concluída. Concluir a etapa tira do foco (reabrir não devolve).
