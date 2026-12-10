@@ -469,6 +469,10 @@ body.teclado .row.is-selected > .line { box-shadow: inset 0 0 0 1.5px color-mix(
   transition: background-size .35s var(--ease), color .3s;
 }
 .is-done .title-text { background-size: 100% 1.4px; color: var(--done); }
+/* Lista corrida: "Pendência → próxima etapa" na mesma linha (some com o item aberto) */
+.title-etapa { color: var(--text-2); }
+.title-etapa[hidden], .row.is-open .title-etapa { display: none; }
+.title-seta { margin: 0 7px; color: var(--muted); }
 .line-tags { display: flex; gap: 4px; flex: none; }
 /* Bolinhas de tag: só no celular compacto (≤ 600 px); no desktop vale o rótulo escrito. */
 .line-dots { display: none; gap: 3px; flex: none; }

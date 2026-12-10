@@ -20,7 +20,8 @@ export function criarLinha(id) {
       h('div', { class: 'line-main', 'data-act': 'abrir', role: 'button', tabindex: '0' },
         // Celular: bolinhas na cor das tags no lugar do rótulo escrito (desktop: oculto).
         h('span', { class: 'line-dots', role: 'img' }),
-        h('span', { class: 'title' }, h('span', { class: 'title-text' })),
+        // title-etapa: "→ próxima etapa em aberto" (só na Lista corrida, com o item recolhido)
+        h('span', { class: 'title' }, h('span', { class: 'title-text' }), h('span', { class: 'title-etapa' })),
         h('span', { class: 'line-tags' }),
         h('span', { class: 'meta' })),
       // Edição do título no próprio cabeçalho (só aparece no item aberto, depois do lápis).
@@ -44,7 +45,7 @@ function textoEspera(p) {
  * @param {HTMLElement} el
  * @param {object} p pendência
  * @param {object} o { ocultarPrimeiraTag, termo (normalizado), aberto, selecionado, confirmar,
- *                     editandoTitulo, tagsAbertas, editandoEtapa (id da etapa em edição),
+ *                     mostrarEtapa (Lista corrida), editandoTitulo, tagsAbertas, editandoEtapa (id da etapa em edição),
  *                     editandoComentario, confirmarComentario, comentariosAbertos (Set) }
  */
 export function atualizarLinha(el, p, o) {
@@ -91,6 +92,16 @@ export function atualizarLinha(el, p, o) {
   const etapas = observacoesDe(p.id);
   const feitas = etapas.filter(x => x.tipo === 'ok').length;
   const comentarios = comentariosDe(p.id);
+  // Lista corrida: "Pendência → etapa" com a próxima etapa em aberto (a 1ª na ordem do item).
+  const proxima = o.mostrarEtapa && !p.feito ? etapas.find(x => x.tipo !== 'ok') : null;
+  const tituloEtapa = el.querySelector('.title-etapa');
+  tituloEtapa.hidden = !proxima;
+  tituloEtapa.replaceChildren(...(proxima
+    ? [h('span', { class: 'title-seta', 'aria-hidden': 'true', text: '→' }), realcar(proxima.texto, o.termo)] : []));
+  if (proxima) {
+    el.querySelector('.title').title = `${p.titulo} → ${proxima.texto}`;
+    if (!o.aberto) main.setAttribute('aria-label', `${p.titulo}. Próxima etapa: ${proxima.texto}`);
+  }
   const meta = [];
   if (o.termo && !contem(p.titulo, o.termo)) {
     const achada = etapas.find(x => contem(x.texto, o.termo)) || comentarios.find(x => contem(x.texto, o.termo));

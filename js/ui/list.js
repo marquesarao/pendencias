@@ -48,16 +48,16 @@ export function renderizarLista(ui) {
   const agrupar = ui.modo === 'agrupar' && !temFiltro(ui.filtros) && !termo;
   const ordemTela = [];
 
-  const opcoes = (p, ocultarPrimeiraTag) => ({
-    ocultarPrimeiraTag, termo, aberto: ui.aberto === p.id, selecionado: ui.selecionado === p.id,
+  const opcoes = (p, ocultarPrimeiraTag, mostrarEtapa) => ({
+    ocultarPrimeiraTag, mostrarEtapa, termo, aberto: ui.aberto === p.id, selecionado: ui.selecionado === p.id,
     confirmar: ui.confirmarExclusao === p.id, editandoTitulo: ui.editandoTitulo === p.id,
     tagsAbertas: ui.tagsAbertas === p.id, editandoEtapa: ui.editandoEtapa,
     editandoComentario: ui.editandoComentario, confirmarComentario: ui.confirmarComentario,
     comentariosAbertos: ui.comentariosAbertos,
   });
-  const montar = (lista, ocultar) => lista.map(p => {
+  const montar = (lista, ocultar, mostrarEtapa = false) => lista.map(p => {
     const el = linhaDe(p.id);
-    atualizarLinha(el, p, opcoes(p, ocultar));
+    atualizarLinha(el, p, opcoes(p, ocultar, mostrarEtapa));
     ordemTela.push(p.id);
     return el;
   });
@@ -112,7 +112,7 @@ export function renderizarLista(ui) {
     }
     if (semTag.length) blocos.push(grupo('sem', 'Sem tag', null, semTag, montar(semTag, true)));
   } else {
-    blocos = [grupo('corrida', null, null, resto, montar(resto, false))];
+    blocos = [grupo('corrida', null, null, resto, montar(resto, false, true))];
   }
   reconciliar(raizTodas, blocos);
 

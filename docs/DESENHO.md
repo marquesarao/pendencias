@@ -260,7 +260,9 @@ Configurações com a mensagem) · Só local (sem URL/token).
 - Modo **Agrupar**: grupos pela 1ª tag (cabeçalho fino com rótulo e contagem; "Sem tag" por
   último); a 1ª tag não é repetida na linha (as demais aparecem). Arraste **só dentro do grupo**;
   arrastar nunca altera tags.
-- Modo **Lista corrida**: todas as tags na linha (até 2 + "+n").
+- Modo **Lista corrida**: todas as tags na linha (até 2 + "+n"). Pendência com etapa em aberto
+  aparece como **"Pendência → etapa"** (v14), com a próxima etapa em aberto (a 1ª na ordem do
+  item) em tom mais suave; vale também para a lista filtrada/busca; some com o item aberto.
 - **Filtros (seleção múltipla):** cada chip de tag liga/desliga; vários ao mesmo tempo. Entre
   tags vale **OU** (itens com qualquer uma das tags ativas, em qualquer posição); **"Aguardando"**
   combina com as tags por **E**. **"Todas"** limpa tudo e fica ativo quando nenhum filtro está
